@@ -2,10 +2,7 @@
 
 **En ligne :** https://lamarmite-ten.vercel.app
 
-> Projet réalisé avec l’aide d’une IA.
-
 Pensé pour les étudiants de l’ESTLC (projet personnel, sans lien officiel avec l’école). Les photos de démonstration viennent de Wikimedia Commons, crédits dans la page Contact.
-
 
 Application web installable pour un restaurant : menu, commande (livraison ou retrait), facture, message WhatsApp,
 j'aime et commentaires, espace restaurant avec alertes.
