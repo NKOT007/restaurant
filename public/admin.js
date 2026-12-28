@@ -73,9 +73,9 @@ function editDish(d, cats) {
 async function viewMenu() {
   const { dishes } = await api('menu?v=');
   const cats = [...new Set(dishes.map(d => d.category))];
-  return [h('button', { class: 'btn large', onclick: () => editDish({}, cats) }, icon('plus'), 'Publier un plat'),
-    ...dishes.map(d => h('div', { class: 'carte rangee' }, d.photo_v ? h('img', { class: 'mini', src: `/api/photo/${d.id}?v=${d.photo_v}`, alt: '' }) : h('div', { class: 'mini sans c' + d.id % 4 }, d.name[0]),
-      h('div', { class: 'grow' }, h('b', {}, d.name), h('small', {}, `${d.category} · ${fcfa(d.price)}${d.available ? '' : ' · épuisé'}`), h('small', {}, `${d.likes} j’aime · ${d.comments} commentaires`),
+  return [h('div', { class: 'carte composer' }, h('img', { class: 'avatar', src: '/logo.svg', alt: '' }), h('button', { class: 'faux', onclick: () => editDish({}, cats) }, 'Quoi de bon aujourd’hui ?'), h('button', { class: 'btn', onclick: () => editDish({}, cats) }, icon('photo'), 'Publier')),
+    ...dishes.map(d => h('div', { class: 'carte rangee' }, h('img', { class: 'mini', src: imageDe(d), alt: '' }),
+      h('div', { class: 'grow' }, h('b', {}, d.name), h('small', {}, `${d.category} · ${fcfa(d.price)}${d.available ? '' : ' · épuisé'}`), h('small', {}, `${d.likes} j’aime · ${d.comments} commentaire${d.comments > 1 ? 's' : ''}`),
         h('div', { class: 'actions' }, h('button', { class: 'btn clair', onclick: () => editDish(d, cats) }, 'Modifier'),
           h('button', { class: 'btn clair', onclick: async () => { const t = prompt('Ton commentaire sous « ' + d.name + ' »'); if (!t) return; try { await call('comment', { dish: d.id, body: t }); show(); } catch (e) { toast(e.message); } } }, 'Commenter'),
           h('button', { class: 'btn clair', onclick: async () => { if (!confirm('Supprimer « ' + d.name + ' » ?')) return; try { await call('dish/delete', { id: d.id }); show(); } catch (e) { toast(e.message); } } }, 'Supprimer')))))];

@@ -13,6 +13,7 @@ function h(tag, attrs, ...kids) {
   return el;
 }
 const ICONS = {
+  home: 'M3 11l9-8 9 8v10h-6v-6H9v6H3z', cart: 'M3 4h2l2.5 11h10l2.5-8H6.5M10 20h.01M17 20h.01', edit: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3', photo: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',
   menu: 'M4 6h16M4 12h16M4 18h16', bag: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2', list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
   phone: 'M5 4h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4c0 1-1 2-2 2C10 21 3 14 3 6c0-1 1-2 2-2z', heart: 'M12 20s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6-8 11-8 11z',
   chat: 'M4 5h16v11H9l-5 4z', plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', bell: 'M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4', search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5',
@@ -29,6 +30,18 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }
 };
+function imageDe(d) {
+  if (d.photo_v) return `/api/photo/${d.id}?v=${d.photo_v}`;
+  const t = d.name.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  const k = ['ndole', 'poulet', 'poisson', 'eru', 'brochette', 'gingembre', 'folere', 'beignet'].find(m => new RegExp('\\b' + m).test(t));
+  return `/plats/${k === 'brochette' ? 'brochettes' : k === 'beignet' ? 'beignets' : k || 'plat'}.svg`;
+}
+function depuis(date) {
+  const m = Math.max(0, Math.round((Date.now() - new Date(date)) / 60000));
+  if (m < 1) return 'à l’instant'; if (m < 60) return m + ' min'; if (m < 1440) return Math.floor(m / 60) + ' h'; return m < 10080 ? Math.floor(m / 1440) + ' j' : quand(date).slice(0, 5);
+}
+const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const anime = (el, frames, opts) => calme() || !el.animate ? null : el.animate(frames, opts);
 const uid = () => crypto.randomUUID ? crypto.randomUUID() : [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
 async function api(path, body) {
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 25000);

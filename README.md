@@ -1,4 +1,4 @@
-# La Marmite
+# CampusMiam
 
 Application web installable pour un restaurant : menu, commande (livraison ou retrait), facture, message WhatsApp,
 j'aime et commentaires, espace restaurant avec alertes.
