@@ -30,12 +30,29 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }
 };
+// Vraies photos de Wikimedia Commons (libres, auteurs cités dans Contact). Une photo ajoutée par le restaurant passe toujours avant.
+const PHOTOS = [
+  ['ndole', 'Le ndolè, plat mythique camerounais..jpg', 'Vickyndende'],
+  ['poulet', 'Poulet DG.JPG', 'Affirebecca'],
+  ['poisson', 'Poisson braisé à la façon du Cameroun, Kribi.JPG', ''],
+  ['eru', 'Les plats du Cameroun-2.jpg', 'Max MBAKOP'],
+  ['brochette', 'Brochettes de bœuf, accompagnées de Sauce crudités.jpg', ''],
+  ['gingembre', 'Fresh ginger beer.jpg', ''],
+  ['folere', 'Zobo (hibiscus drink or hibiscus tea).jpg', 'Bembety'],
+  ['beignet', 'Beignets haricot bouillie.jpg', 'Minette Lontsie']];
+const DESSINS = { brochette: 'brochettes', beignet: 'beignets' }, repli = {};
+const pageCommons = f => 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f.replaceAll(' ', '_'));
 function imageDe(d) {
   if (d.photo_v) return `/api/photo/${d.id}?v=${d.photo_v}`;
   const t = d.name.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
-  const k = ['ndole', 'poulet', 'poisson', 'eru', 'brochette', 'gingembre', 'folere', 'beignet'].find(m => new RegExp('\\b' + m).test(t));
-  return `/plats/${k === 'brochette' ? 'brochettes' : k === 'beignet' ? 'beignets' : k || 'plat'}.svg`;
+  const p = PHOTOS.find(([m]) => new RegExp('\\b' + m).test(t));
+  if (!p) return '/plats/plat.svg';
+  const url = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(p[1])}?width=960`;
+  repli[url] = `/plats/${DESSINS[p[0]] || p[0]}.svg`;
+  return url;
 }
+// Photo introuvable ou pas de connexion : on affiche le dessin.
+addEventListener('error', e => { const r = e.target.tagName === 'IMG' && repli[e.target.getAttribute('src')]; if (r) e.target.src = r; }, true);
 function depuis(date) {
   const m = Math.max(0, Math.round((Date.now() - new Date(date)) / 60000));
   if (m < 1) return 'à l’instant'; if (m < 60) return m + ' min'; if (m < 1440) return Math.floor(m / 60) + ' h'; return m < 10080 ? Math.floor(m / 1440) + ' j' : quand(date).slice(0, 5);

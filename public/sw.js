@@ -1,4 +1,4 @@
-const C = 'campusmiam-2';
+const C = 'campusmiam-3';
 const FILES = ['/', '/index.html', '/style.css', '/commun.js', '/app.js', '/logo.svg', '/icon-192.png', '/manifest.webmanifest', '/facture.html', '/facture.js', ...['ndole', 'poulet', 'poisson', 'eru', 'brochettes', 'gingembre', 'folere', 'beignets', 'plat'].map(n => `/plats/${n}.svg`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));

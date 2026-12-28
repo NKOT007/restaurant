@@ -204,7 +204,9 @@ function viewContact() {
   return [h('h2', {}, 'Contact'), h('div', { class: 'carte' }, h('img', { src: '/logo.svg', alt: '', width: 90, height: 90 }), h('h3', {}, r.name),
     h('p', {}, h('b', {}, 'Adresse : '), r.address), h('p', {}, h('b', {}, 'Horaires : '), r.hours), h('p', {}, h('b', {}, 'Frais de livraison : '), r.fee ? fcfa(r.fee) : 'Gratuit'),
     h('a', { class: 'btn large vert', href: 'https://wa.me/' + r.whatsapp, target: '_blank', rel: 'noopener' }, 'Écrire sur WhatsApp'),
-    h('a', { class: 'btn large clair', href: 'tel:+' + r.whatsapp }, 'Appeler')), h('p', { class: 'note' }, h('a', { href: '/admin' }, 'Espace du restaurant'))];
+    h('a', { class: 'btn large clair', href: 'tel:+' + r.whatsapp }, 'Appeler')), h('details', { class: 'carte credits' }, h('summary', {}, 'Crédits photos'), h('p', {}, 'Photos de Wikimedia Commons, recadrées. La licence de chacune est indiquée sur sa page.'),
+      h('ul', {}, PHOTOS.map(([, f, qui]) => h('li', {}, h('a', { href: pageCommons(f), target: '_blank', rel: 'noopener' }, f.replace(/\.+jpe?g$/i, '')), qui ? ' par ' + qui : '')))),
+    h('p', { class: 'note' }, h('a', { href: '/admin' }, 'Espace du restaurant'))];
 }
 const TABS = [['menu', 'Accueil', 'home', viewMenu], ['panier', 'Panier', 'cart', viewCart], ['commandes', 'Commandes', 'list', viewOrders], ['contact', 'Contact', 'phone', viewContact]];
 const badge = () => count() > 0 && h('i', { class: 'nb' }, count());
